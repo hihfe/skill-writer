@@ -17,7 +17,7 @@ OpenCode 会从项目级 `.opencode/skills/` 和全局 `~/.config/opencode/skill
 全局安装（所有项目可用）：
 
 ```bash
-git clone git@github.com:<your-name>/skill-writer.git
+git clone git@github.com:hihfe/skill-writer.git
 cp -r skill-writer ~/.config/opencode/skills/skill-writer
 ```
 
