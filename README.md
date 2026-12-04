@@ -81,7 +81,7 @@ skill-writer/
 ```bash
 python3 scripts/lint_skill.py path/to/SKILL.md
 python3 scripts/lint_skill.py path/to/skill-dir --json
-python3 -m pytest tests -q
+python3 -m unittest discover -s tests -q
 ```
 
 `lint_skill.py` 检查级别声明、五段结构、标签嵌套、必填属性、步骤编号、参数重复等；`tests/` 里每个 `bad-*` fixture 对应一种应被拦截的错误。

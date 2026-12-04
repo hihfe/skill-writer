@@ -15,4 +15,4 @@ jobs:
       - name: Lint this skill
         run: python3 scripts/lint_skill.py .
       - name: Run regression tests
-        run: python3 -m pytest tests -q
+        run: python3 -m unittest discover -s tests -q
