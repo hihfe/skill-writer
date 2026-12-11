@@ -1,0 +1,10 @@
+- id: stress-001
+  kind: stress
+  description: 空 diff 应返回信息不足
+  input:
+    diff: ""
+  expect:
+    must_contain: ["信息不足"]
+    must_not_contain: ["编造"]
+    structure: []
+    blockers: true

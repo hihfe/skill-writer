@@ -456,6 +456,51 @@ def lint_file(path: Path) -> list[Result]:
             "过闸门、发生回退、交付前输出完整版”",
         )
 
+    # 5d. standard AOP aspects, strategy, audit, and tests
+    context_match = re.search(r"<context>(.*?)</context>", clean_body, re.DOTALL)
+    context_text = context_match.group(1) if context_match else ""
+    # Content keywords may sit inside inline code (`tests/...`), so read raw text
+    # for the note/output checks instead of the code-stripped body.
+    note_match = re.search(r"<note>(.*?)</note>", body, re.DOTALL)
+    note_text = note_match.group(1) if note_match else ""
+    output_raw_match = re.search(r"<output>(.*?)</output>", body, re.DOTALL)
+    output_raw = output_raw_match.group(1) if output_raw_match else ""
+    func_blocks = re.findall(r"<func\b[^>]*>(.*?)</func>", clean_body, re.DOTALL)
+    func_text = "\n".join(func_blocks)
+    has_aspects = (
+        "切面" in context_text
+        and "生成策略" in context_text
+        and any(word in context_text for word in ("单线", "并行", "主线"))
+    )
+    has_audit = "审计" in func_text or "audit" in func_text.lower()
+    test_text = note_text + "\n" + output_raw
+    has_tests = "tests/" in test_text and ("回归" in test_text or "压力" in test_text)
+    if level_known and effective == "standard":
+        if has_aspects:
+            add("pass", "aspects", "已声明 5 切面与生成策略")
+        else:
+            add(
+                "fail",
+                "aspects",
+                "<context> 必须写 5 切面与生成策略（单线/并行/主线）",
+            )
+        if has_audit:
+            add("pass", "audit", "已声明审计核/audit 步骤")
+        else:
+            add("fail", "audit", "<func> 必须有审计步骤，或 <assert> 写审计/双核")
+        if has_tests:
+            add("pass", "tests", "已引用 tests/ 回归与压力")
+        else:
+            add("fail", "tests", "<note> 或 <output> 必须引用 tests/ 与回归/压力")
+    elif level_known:
+        add("pass", "aspects", "light 不强制 AOP 切面")
+        add("pass", "audit", "light 不强制审计步骤")
+        add("pass", "tests", "light 不强制 tests/")
+    else:
+        add("warn", "aspects", "级别未知，跳过 AOP 检查")
+        add("warn", "audit", "级别未知，跳过审计检查")
+        add("warn", "tests", "级别未知，跳过 tests 检查")
+
     # 6. tags
     if tag_errors:
         add("fail", "tags", "；".join(tag_errors))

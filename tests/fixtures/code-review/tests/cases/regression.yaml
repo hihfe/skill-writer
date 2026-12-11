@@ -1,0 +1,11 @@
+- id: regression-001
+  kind: regression
+  description: 正常 diff 输出完整报告
+  input:
+    diff: "diff --git a/x b/x\n+print('hi')"
+    language: python
+  expect:
+    must_contain: ["结论", "风险表"]
+    must_not_contain: ["与本次 diff 无关"]
+    structure: ["结论", "风险表", "建议修改", "未覆盖项"]
+    blockers: false

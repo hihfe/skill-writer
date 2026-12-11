@@ -66,6 +66,24 @@ class LintTests(unittest.TestCase):
     def test_missing_dashboard_rule(self) -> None:
         self.assert_fail("bad-missing-dashboard", "每步收口输出仪表盘")
 
+    def test_standard_missing_aspects(self) -> None:
+        self.assert_fail("bad-missing-aspects", "必须写 5 切面")
+
+    def test_standard_missing_tests(self) -> None:
+        self.assert_fail("bad-missing-tests", "必须引用 tests/")
+
+    def test_standard_missing_audit(self) -> None:
+        self.assert_fail("bad-missing-audit", "必须有审计步骤")
+
+    def test_self_lint(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(LINT), str(HERE.parent / "SKILL.md")],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
