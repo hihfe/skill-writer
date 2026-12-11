@@ -30,7 +30,7 @@
 
 ### 1.3 信息闸门
 
-七项：subject、trigger、mode、params、output_contract、constraints、target_level。
+七项：subject、trigger、mode、params、output_contract、constraints、target_level；upgrade 另读 upgrade_target。
 四段：F1 节点可溯源/无孤点/未知项闭环；F2 签名/参数/步骤/分支/兜底齐；F3 5 切面+策略+审计；F4 回归/压力覆盖。
 acquire 只收 subject 与已有信息；reconcile 推导并标依据；只问不可推导且影响行为项，每轮 1–3 问；用户拒绝且未授权→blockers。
 
@@ -51,7 +51,8 @@ Serena → lsp → glob/grep/read；只引真实路径，记「路径 → 证明
 
 ### 3.3 人工确认协议
 
-粒度：run 的 step 0–5；`write_*` 在 step 4 一次确认；生成物不强制逐步确认。`confirm_policy=batch`（仅 generate+light）：仅限 confirm-0 显式「后续连续执行」授权；记录后 confirm-1..5 只出仪表盘，遇 blockers 停；默认 per-step；standard/revise/review 不支持 batch。
+粒度：run 的 step 0–5；`write_*` 在 step 4 一次确认；生成物不强制逐步确认。`confirm_policy=batch`（仅 generate+light）：仅限 confirm-0 显式「后续连续执行」授权；记录后 confirm-1..5 只出仪表盘，遇 blockers 停；默认 per-step；standard/revise/review/upgrade 不支持 batch。
+迭代升级：同一会话 ≥3 轮或连续 revise ≥2 次，先询问用户；同意才跑 upgrade，不自动升级。
 
 确认卡：`▶ [N/7] <step> · 产物 · 关键决策 · 下一步 · 确认/改/停`。
 
@@ -105,7 +106,8 @@ F1→step2；F2→step3；F3→step4；F4→step5；结构→step3；内容→st
 | 18 | 测试 | generate/revise 回归+压力；review 用 lint+验收标准 |
 | 19 | 人工确认 | 6 个 confirm 闸门；默认逐步停；batch 仅 generate+light 且显式授权；无交互 blockers |
 | 20 | 过程证据 | 框架/契约/切面/测试四类可查 |
-| 21 | 模式 | generate/revise/review 映射唯一；review 只读；revise 先读 |
+| 21 | 模式 | generate/revise/review/upgrade 映射唯一；review 只读；revise 先读 |
+| 22 | 迭代升级 | ≥3 轮或连续 revise≥2 次先询问；报告覆盖结构/输入/流程；不自动升级 |
 
 说明：19–20 仅 skill-writer 自身；review 不交付 skill 时 1–18 标 N/A，只验收 19–21 与评审报告。
 
@@ -120,6 +122,7 @@ F1→step2；F2→step3；F3→step4；F4→step5；结构→step3；内容→st
 | AOP/测试 | 不写切面/不强制 tests | 5 切面+策略+tests/ |
 | 信息/仪表盘 | 标准句+三行简版 | 标准句+完整版+蓝图/分流 |
 | 附加段 | checklist/guards 可选 | checklist≥3+guards |
+| 迭代升级 | 多轮后先询问用户 | 同左 |
 | 正文 | ≤120 | ≤200 |
 
 ### 4.3 条件通过
@@ -142,3 +145,5 @@ F1→step2；F2→step3；F3→step4；F4→step5；结构→step3；内容→st
 | 把逐步确认套到生成物 | 生成物按需加检查点 |
 | 只写「你是资深专家」 | 写记忆域/心智模型/边界 |
 | light 塞 gate/loop | 删控制流或升 standard |
+| 多轮后自动升级 | 先出建议卡，用户同意才跑 |
+| 把用户改主意都当冲突 | 只记重复出现/影响行为的 |

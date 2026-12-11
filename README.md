@@ -14,7 +14,8 @@ f(subject, trigger, target_level, mode, confirm_policy, params,
 ## 它能做什么
 
 - **四段流水线**：F1 任务框架化 → F2 函数契约 → F3 内容框架化（AOP）→ F4 测试框架。
-- **三种入口**：`generate` 新建、`revise` 增量修改、`review` 只读评审；触发词唯一映射。
+- **四种入口**：`generate` 新建、`revise` 增量修改、`review` 只读评审、`upgrade` 迭代升级；触发词唯一映射。
+- **迭代升级**：同一会话 ≥3 轮或连续 revise ≥2 次，先询问用户；报告覆盖结构/输入/流程。
 - **逐步确认**：run 的 step 0–5 每次切换都停；`confirm_policy=batch` 仅限 generate+light 且显式授权。
 - **AOP 五切面**：观测（仪表盘）、控制（步进）、质量（双核）、编排（生成策略）、安全（边界）。
 - **双核对抗**：生成核产出，审计核找证据缺口/矛盾/越界；默认单 agent 角色切换。
@@ -59,6 +60,7 @@ cp -r skill-writer .opencode/skills/skill-writer
 | 写skill / skill模板 / 任务框架化 | generate | 新建技能，落盘 `SKILL.md` + `tests/` |
 | 改skill / 补测试 / 加用例 | revise | 先读现有文件，增量修改 |
 | 评审skill | review | 只读评审，不改文件 |
+| 迭代升级 | upgrade | 多轮后先询问；报告覆盖结构/输入/流程 |
 
 只说「skill测试」且未说明评审/补测试时，会先问清，不自动分派。
 
@@ -83,6 +85,7 @@ skill-writer/
 │   ├── framing.md                # F1/F2 任务框架与函数契约
 │   ├── aspects.md                # F3 5 切面、双核、生成策略
 │   ├── testing.md                # F4 回归/压力用例与协议
+│   ├── upgrade.md                # 迭代升级：触发、冲突分析、报告
 │   ├── contract.md               # 级别、确认、仪表盘、验收、反模式
 │   ├── tag-vocabulary.md         # 17 个标签与标准句
 │   └── examples.md               # 正反例与完整调用

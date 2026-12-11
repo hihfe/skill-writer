@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2
+
+- 新增 `mode=upgrade` 与 `upgrade_target=self|generated|auto`。
+- 同一会话 ≥3 轮或连续 revise ≥2 次，先询问用户；不自动升级。
+- 升级报告覆盖结构/输入/流程冲突；self 与 generated 都适用。
+- 新增 `references/upgrade.md`；冒烟加 case-5/6。
+
 ## v4.1
 
 - 四段流水线：F1 任务框架化 → F2 函数契约 → F3 AOP 织入 → F4 测试框架。

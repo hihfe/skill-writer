@@ -82,6 +82,7 @@ class ContractTests(unittest.TestCase):
             "改skill（revise）",
             "评审skill（review）",
             "补测试（revise）",
+            "迭代升级（upgrade）",
         ):
             self.assertIn(trigger, self.text)
         self.assertNotIn("skill测试（review）", self.text)
@@ -93,6 +94,7 @@ class ContractTests(unittest.TestCase):
         signature = match.group(1)
         self.assertIn("target_level?", signature)
         self.assertIn("mode?", signature)
+        self.assertIn("upgrade_target?", signature)
         self.assertIn("confirm_policy?", signature)
 
     def test_confirm_policy_visible(self) -> None:
@@ -100,6 +102,13 @@ class ContractTests(unittest.TestCase):
             self.assertIn(keyword, self.text)
         contract = CONTRACT.read_text(encoding="utf-8")
         for keyword in ("confirm_policy", "batch", "per-step", "generate+light"):
+            self.assertIn(keyword, contract)
+
+    def test_upgrade_visible(self) -> None:
+        for keyword in ("upgrade", "upgrade_target", "迭代升级", "≥3 轮", "先询问用户"):
+            self.assertIn(keyword, self.text)
+        contract = CONTRACT.read_text(encoding="utf-8")
+        for keyword in ("upgrade_target", "迭代升级", "结构/输入/流程", "不自动升级"):
             self.assertIn(keyword, contract)
 
     def test_checklist_grouped(self) -> None:

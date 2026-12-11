@@ -13,6 +13,7 @@ EXPECTED_FILES = (
     "references/framing.md",
     "references/aspects.md",
     "references/testing.md",
+    "references/upgrade.md",
     "references/contract.md",
     "references/tag-vocabulary.md",
     "references/examples.md",
@@ -80,6 +81,7 @@ class DocsConsistencyTests(unittest.TestCase):
         testing = (ROOT / "references" / "testing.md").read_text(encoding="utf-8")
         framing = (ROOT / "references" / "framing.md").read_text(encoding="utf-8")
         tags = (ROOT / "references" / "tag-vocabulary.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / "references" / "upgrade.md").read_text(encoding="utf-8")
         self.assertIn("双核对抗", aspects)
         self.assertIn("压力用例", testing)
         self.assertIn("模式差异", testing)
@@ -88,6 +90,14 @@ class DocsConsistencyTests(unittest.TestCase):
         self.assertIn("F1 任务框架化", framing)
         self.assertIn("F2 框架内容化", framing)
         self.assertIn("五段与标签", tags)
+        self.assertIn("迭代升级", upgrade)
+        for dimension in ("结构", "输入", "流程"):
+            self.assertIn(dimension, upgrade)
+        self.assertIn("先询问", upgrade)
+        standard_tpl = (ROOT / "templates" / "SKILL.standard.template.md").read_text(encoding="utf-8")
+        light_tpl = (ROOT / "templates" / "SKILL.light.template.md").read_text(encoding="utf-8")
+        self.assertIn("迭代升级", standard_tpl)
+        self.assertIn("迭代升级", light_tpl)
 
     def test_capability_index_visible(self) -> None:
         for keyword in ("双核对抗", "压力测试", "内容结构化"):

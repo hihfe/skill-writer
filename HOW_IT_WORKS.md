@@ -7,8 +7,9 @@
 `skill-writer` 把任务编译成技能包，核心签名是：
 
 ```text
-f(subject, trigger, target_level, mode, confirm_policy,
-  params, output_contract, constraints, evidence) -> SkillPackage | ReviewReport
+f(subject, trigger, target_level, mode, upgrade_target,
+  confirm_policy, params, output_contract, constraints, evidence)
+  -> SkillPackage | ReviewReport | UpgradeReport
 ```
 
 三个推论：
@@ -26,7 +27,8 @@ f(subject, trigger, target_level, mode, confirm_policy,
 | `subject` | 一句话说清要沉淀的任务 | 必问 |
 | `trigger` | 3–6 个具体触发词，与 mode 对应 | 可从 subject 推导 |
 | `target_level` | `light` / `standard` | 给推荐 + 理由，问用户 |
-| `mode` | `generate` / `revise` / `review` / `auto` | 按触发词推断，无法判断则问 |
+| `mode` | `generate` / `revise` / `review` / `upgrade` / `auto` | 按触发词推断，无法判断则问 |
+| `upgrade_target` | `self` / `generated` / `auto` | 仅 upgrade；auto 按上下文推断 |
 | `confirm_policy` | `per-step` / `batch` | 默认 per-step |
 | `params` | 名称、类型、必填、默认、校验 | 可从产物推导 |
 | `output_contract` | 路径、结构、格式 | 可从任务类型推导 |
@@ -42,8 +44,29 @@ f(subject, trigger, target_level, mode, confirm_policy,
 | 写skill / skill模板 / 任务框架化 | generate | 全流程，落盘新技能与 `tests/` |
 | 改skill / 补测试 / 加用例 | revise | 先读 `SKILL.md`、`references/`、`tests/`，增量修改 |
 | 评审skill | review | 只读不写，交付评审报告 |
+| 迭代升级 | upgrade | ≥3 轮先询问；报告覆盖结构/输入/流程 |
 
 只说「skill测试」且未说明评审/补测试 → 先问清，不自动分派。
+
+## 迭代升级
+
+同一会话 ≥3 轮、连续 revise ≥2 次，或用户明确说“升级”时触发。**先询问用户，同意才升级**，不自动改文件。
+
+| upgrade_target | 升级对象 |
+| --- | --- |
+| `self` | skill-writer 自身：`SKILL.md` / references / templates / tests |
+| `generated` | 当前生成的 skill：`SKILL.md` / references / tests |
+| `auto` | 按上下文判断，无法判断则问 |
+
+升级报告按三个维度对齐需求与提示词：
+
+| 维度 | 看什么 | 典型冲突 |
+| --- | --- | --- |
+| 结构 | 五段、标签、AOP、gate、checklist、guards、输出 | 缺段/多余段；步骤与真实使用不符 |
+| 输入 | params、默认值、trigger、mode、target_level、confirm_policy | 反复补参；参数未用；触发词冲突 |
+| 流程 | 步骤顺序、闸门、确认、batch、回退、测试 | 反复纠正；自动推进；卡在同一闸门 |
+
+报告要带会话证据；一次性改主意不算冲突。用户确认后才改文件，改完跑 lint + 全量测试；self 升级同步版本与 CHANGELOG。
 
 ## 四段流水线
 
@@ -148,6 +171,7 @@ skill-writer/
 │   ├── framing.md
 │   ├── aspects.md
 │   ├── testing.md
+│   ├── upgrade.md
 │   ├── contract.md
 │   ├── tag-vocabulary.md
 │   └── examples.md
