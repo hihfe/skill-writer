@@ -47,11 +47,12 @@ metadata:
 
 <context>
 ## 背景约束
-- 产物是可直接加载的 `SKILL.md`；standard 另含 `references/` 与 `tests/`，一次只产出一个技能包，不改技能目录外的文件。
-- 四段流水线：F1 任务框架化 → F2 框架内容化 → F3 内容框架化（AOP）→ F4 测试框架；standard 不得跳段，light 只跑 F1-lite/F2-lite。
+- 产物是可直接加载的 `SKILL.md`；standard 另含 `references/` 与 `tests/`，一次只产出一个技能包，不改技能目录外的文件；四段流水线：F1 任务框架化 → F2 框架内容化 → F3 内容框架化（AOP）→ F4 测试框架，standard 不得跳段，light 只跑 F1-lite/F2-lite。
 - 人工确认：step 0–5 每次切换都必须输出确认卡并等待明确回复；无交互返回 blockers，不得假设同意；迭代升级：同一会话 ≥3 轮或连续 revise ≥2 次，先出建议卡询问用户，同意才跑 upgrade，不自动升级；本 skill 与生成物都适用。
 - 预算与分级：light ≤120 行、1–2 步、无 gate/loop/assert、无 AOP/测试；standard ≤200 行、≥3 步、5 切面、`tests/`；细节移入 `references/`。
+
 ## 依赖分层（最小执行：`SKILL.md`；缺失走降级）
+
 | 层 | 文件 | 何时加载 |
 | --- | --- | --- |
 | 核心 | `SKILL.md` | 总是 |
@@ -59,7 +60,9 @@ metadata:
 | 共享 | `contract.md` / `tag-vocabulary.md` / `upgrade.md` | 定级、确认、验收、写标签、升级 |
 | 可选 | `examples.md` / `templates/` | 看样例、写骨架 |
 | 开发 | `scripts/lint_skill.py` / `tests/` | 自检、回归 |
+
 ## AOP 切面
+
 | 切面 | 落点 | 失败处理 |
 | --- | --- | --- |
 | 观测 | 每步仪表盘与确认状态 | 补字段 |
@@ -67,12 +70,12 @@ metadata:
 | 质量 | 双核对抗：生成核 + 审计核 | 复审/blockers |
 | 编排 | 生成策略：单线主 agent（理由：本流程重逻辑、强顺序、可验证） | 降级单线 |
 | 安全 | 边界与目录限制 | 停止 |
+
 ## 降级模式（外部文件缺失时）
 若 `references/`、`templates/` 或 `scripts/` 不可用，使用以下内联最小版本，并在仪表盘与交付中标注「降级模式：<缺失文件>」；不得跳过确认或编造。
 - 标准句：缺参「生成前必须完成参数获取与补充——先推导、再提问、否则假设」；仪表盘「每步收口输出仪表盘：当前步骤、已走步骤、下一步、活动约束；过闸门/回退/交付前出完整版」；切面「生成策略：单线/并行/主线+并行；理由：重逻辑/重发散/混合」；测试「tests/cases/regression.yaml 回归 + stress.yaml 压力，按 tests/README.md 执行」。
 - 蓝图最小模板：target_level / 框架（目标·约束·未知）/ 契约（签名·步骤·分支·兜底）/ 切面+策略 / 证据计划 / 测试计划 / 预估行数；lint fail 口径：结构缺失、顺序错、行数超限、intake/仪表盘标准句缺失 → 结构类；路径/工具臆造、证据缺口、触发词重叠 → 内容类；切面/测试/审计缺失 → F3/F4 回退。
 </context>
-
 <func name="run" inputs="subject,trigger?,target_level?,mode?,upgrade_target?,confirm_policy?,params?,output_contract?,constraints?,evidence?" returns="SkillPackage | ReviewReport | UpgradeReport">
 ## 调度函数
 
@@ -95,14 +98,12 @@ metadata:
 <assert>step 0–5 每次切换前都有 confirm 闸门与人工确认记录；未确认不推进。</assert>
 <fallback>references/、templates/ 或 scripts/ 缺失：使用 `<context>` 的「降级模式」内联最小版本，标注「降级模式：<缺失文件>」，保留确认闸门。</fallback>
 </func>
-
 <func name="write_light" inputs="subject,trigger,params,output_contract" returns="SkillPackage">
 ## 轻量分支
 
 <step n="0" name="draft">按 `templates/SKILL.light.template.md` 写五段，只保留 1–2 步，不写 gate/loop/fallback/assert；在 `<context>` 写框架摘要与目标/约束来源；不写 AOP 与 tests；revise 时保留现有结构做增量。产物：技能骨架。</step>
 <step n="1" name="check">跑 lint 0 fail，可选补 ≤3 条 checklist，确认正文 ≤120 行，且 `<inputs>` 有 intake 标准句、`<output>` 有仪表盘标准句。产物：SkillPackage。</step>
 </func>
-
 <func name="write_standard" inputs="subject,trigger,params,output_contract,constraints?,evidence?" returns="SkillPackage">
 ## 标准分支
 
@@ -144,14 +145,13 @@ generate/revise 交付固定四块，顺序不变：1 文件树（`SKILL.md`、`
 - [ ] 6 个 step 切换都有 `confirm-N` 闸门；默认逐步停，batch 仅显式授权并记录。
 - [ ] 迭代升级：≥3 轮或连续 revise≥2 次先询问用户；报告覆盖结构/输入/流程，不自动升级。
 - [ ] 蓝图确认：`confirm-3` 前出示 target_level、框架、契约、切面、策略、证据、测试与预估行数。
-- [ ] F1 框架节点可溯源、无孤点、未知项闭环；F2 契约含签名、步骤、分支、兜底。
-- [ ] F3 切面与双核审计记录存在；F4 回归/压力覆盖达标。
-- [ ] fail 已按结构/内容分流回退，未盲目重写。
-- [ ] 每步尾部有仪表盘收口；gate/回退/交付前刷完整版，推导与假设有标注。
+- [ ] F1 框架节点可溯源、无孤点、未知项闭环；F2 契约含签名、步骤、分支、兜底；F3 切面与双核审计记录存在；F4 回归/压力覆盖达标。
+- [ ] fail 已按结构/内容分流回退，未盲目重写；每步尾部有仪表盘收口，gate/回退/交付前刷完整版，推导与假设有标注。
 </checklist>
-
 <guards>
+
 ## 守卫与反模式
+
 | 反模式 | 替代做法 |
 | --- | --- |
 | 跳过 F1 直接写五段 | 先出任务框架，节点可溯源后再写函数 |
@@ -163,16 +163,16 @@ generate/revise 交付固定四块，顺序不变：1 文件树（`SKILL.md`、`
 | 校验失败就盲目重写 | 先判结构/内容 fail 类型，按分流表回退 |
 | 用并行策略处理强顺序任务 | 按逻辑/发散度选单线、并行或混合 |
 | 只写测试章节不落用例 | 标准级必须交付 tests/ 与评估协议 |
-| 多轮后自动升级 | 先出升级建议卡，用户同意才跑 |
-| 把用户改主意都当冲突 | 只记重复出现/影响行为的冲突 |
+| 多轮后自动升级 / 把改主意都当冲突 | 先出建议卡；只记重复出现/影响行为的冲突 |
 
 停止条件：见 `references/contract.md`——无人工确认、同一 step 被否决 2 次、三轮校验仍 fail、需要写技能目录外文件，均返回 blockers 或先征得确认。
 </guards>
+
 <note>
+
 ## 参考文件
 - `references/framing.md` F1/F2；`references/aspects.md` F3；`references/testing.md` F4；`references/upgrade.md` 迭代升级。
-- `references/contract.md`：级别判定、人工确认、蓝图、仪表盘、校验分流、验收标准与停止条件。
-- `references/tag-vocabulary.md` 标准句；`references/examples.md` 可选样例；`templates/` 可选骨架；`scripts/lint_skill.py` 自检；`tests/` 回归样例。
+- `references/contract.md`：级别判定、人工确认、蓝图、仪表盘、校验分流、验收标准与停止条件；`references/tag-vocabulary.md` 标准句；`references/examples.md` 可选样例；`templates/` 可选骨架；`scripts/lint_skill.py` 自检；`tests/` 回归样例。
 - 能力索引：双核对抗 → `references/aspects.md` §双核对抗（step 4 执行）；压力测试 → `references/testing.md` §压力用例（step 5 执行）；内容结构化 → `references/framing.md` F1/F2 + `references/tag-vocabulary.md` 五段/标签。
 - 自检：本包所有文档/模板/测试文件 ≤200 行（`scripts/lint_skill.py` 开发脚本除外），`SKILL.md` 亦须通过 lint；改动后跑 `tests/test_lint.py`、`tests/test_contract.py`、`tests/test_docs_consistency.py` 与 `tests/test_generator_smoke.py`。
 </note>
